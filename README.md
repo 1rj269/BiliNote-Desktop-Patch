@@ -1,29 +1,45 @@
-# BiliNote 桌面体验补丁
+# BiliNote 桌面整合版
 
-在 BiliNote 上改进桌面工作台、笔记阅读和后台启动体验。补丁基于 Jeffery Huang（JefferyHcool）及贡献者维护的 BiliNote v2.4.5，由个人独立维护。感谢原作者和贡献者提供视频笔记、转写与 Markdown 导出的基础。 [BiliNote 上游仓库](https://github.com/JefferyHcool/BiliNote) · [上游 v2.4.5](https://github.com/JefferyHcool/BiliNote/releases/tag/v2.4.5)
+在 BiliNote v2.4.5 上改进桌面工作台、笔记阅读和启动体验。这里的前后端源码已经包含桌面补丁，[下载整合源码 ZIP](https://github.com/1rj269/BiliNote-Desktop-Patch/raw/refs/heads/main/BiliNote-Desktop-Source-v2.4.5.zip)，解压后即可按下方步骤部署。项目由个人独立维护，感谢 Jeffery Huang（JefferyHcool）及上游贡献者提供视频笔记、转写和 Markdown 导出的基础。 [上游 BiliNote](https://github.com/JefferyHcool/BiliNote) · [上游 v2.4.5](https://github.com/JefferyHcool/BiliNote/releases/tag/v2.4.5)
 
-## 桌面改动
+## 改动
 
-- 压缩工作台和设置表单的间距，把采样间隔等选项收进紧凑布局，增加中性灰深色主题，支持跟随系统自动切换。
-- 在正文标题上方展示视频封面和原片入口，修正笔记图片路径及显示问题。原片截图可单独开启。
-- 从历史笔记归纳频道，支持在本机添加订阅源、搜索频道和按文件夹整理。
-- 启动时先显示工作台，再等待后端就绪。重启后通过健康检查确认服务已恢复，避免旧进程的退出通知误报失败。
+- 紧凑的工作台和设置、中性灰深色主题、跟随系统切换。
+- 视频封面置于笔记正文标题上方，支持单独开启原片截图。
+- 可按频道整理历史笔记，在本机保存订阅源并用文件夹分类。
+- 启动时优先显示工作台，后端重启后按健康检查恢复生成控件。
 
-## 应用补丁
+整合版保留哔哩哔哩、YouTube、快手和本地视频的入口。抖音和 TikTok 下载所用的模块涉及单独的授权声明，已从整合源码中移除。源码包提供应用代码、构建文件、配置模板和许可证。解压后可在源码包内查看两份许可证。模型供应商与登录配置在部署后由使用者填写。
 
-补丁对应上游 `v2.4.5`，提交为 `be3889395afb5346aa4339ae933d3ba2e08f25a8`。将 [补丁文件](bilinote-desktop-v2.4.5.patch) 保存到准备克隆源码的目录，再执行以下命令。
+## 从源码启动
 
-```sh
-git clone --depth 1 --branch v2.4.5 https://github.com/JefferyHcool/BiliNote.git BiliNote-v2.4.5
-cd BiliNote-v2.4.5
-git apply --check ../bilinote-desktop-v2.4.5.patch
-git apply ../bilinote-desktop-v2.4.5.patch
+以下命令适用于 Windows PowerShell。准备 Python 3.11、Node.js 及 pnpm 9，并让终端能调用 `ffmpeg` 和 `ffprobe`。启动后端和前端时分别使用两个终端。
+
+### 后端
+
+从解压后的项目根目录开始。
+
+```powershell
+Copy-Item .env.example .env
+Set-Location backend
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:BACKEND_HOST = '127.0.0.1'
+.\.venv\Scripts\python.exe main.py
 ```
 
-应用后，从当前源码目录按上游的源码部署说明启动。处理视频前，确认 `ffmpeg` 和 `ffprobe` 可执行。 [v2.4.5 源码部署说明](https://github.com/JefferyHcool/BiliNote/blob/be3889395afb5346aa4339ae933d3ba2e08f25a8/README.md#方式二源码部署) · [FFmpeg 下载页](https://ffmpeg.org/download.html)
+### 前端
 
-此仓库以源码补丁形式发布。补丁已在干净的 v2.4.5 工作树中应用验证。Windows 本机验证过后端重启、历史笔记、视频封面和原片截图显示。欢迎在本仓库反馈补丁相关问题，附上系统版本、复现步骤和脱敏日志。
+在第二个终端从同一个项目根目录开始。
+
+```powershell
+Set-Location BillNote_frontend
+pnpm install --frozen-lockfile
+pnpm dev --host 127.0.0.1
+```
+
+打开 [本地工作台](http://127.0.0.1:3015)，在「设置」中配置模型供应商与转写方式。首次使用 B 站视频时，按需要在「下载配置」中填写自己的登录配置。
 
 ## 署名与许可
 
-原项目 BiliNote 由 Jeffery Huang（JefferyHcool）及贡献者维护。补丁采用 MIT 许可，并保留原项目版权声明及许可全文。上游的第三方组件适用各自的许可证。 [本仓库 LICENSE](LICENSE) · [上游 LICENSE](https://github.com/JefferyHcool/BiliNote/blob/be3889395afb5346aa4339ae933d3ba2e08f25a8/LICENSE)
+本版以 Jeffery Huang 和贡献者维护的 BiliNote v2.4.5（`be3889395afb5346aa4339ae933d3ba2e08f25a8`）为基础。根目录保留原项目 MIT 许可证，浏览器扩展保留其 MIT 许可证和 Anthony Fu 的署名。 [根目录许可证](LICENSE) · [浏览器扩展许可证](https://github.com/JefferyHcool/BiliNote/blob/be3889395afb5346aa4339ae933d3ba2e08f25a8/BillNote_extension/LICENSE) · [上游版本说明](https://github.com/JefferyHcool/BiliNote/blob/be3889395afb5346aa4339ae933d3ba2e08f25a8/README.md)
